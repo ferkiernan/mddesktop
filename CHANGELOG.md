@@ -2,7 +2,7 @@
 
 Cambios notables de MD Desktop. Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones según [SemVer](https://semver.org/lang/es/).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-07
 
 ### Añadido
 - **Configuración** (spec 017): una ventana (Ctrl+,) con secciones **General** y **Temas**.
@@ -49,5 +49,6 @@ Primera versión publicada.
 - Las exportaciones incluyen todos los diagramas Mermaid (antes, con muchos diagramas, salía su código).
 - Diagramas Mermaid legibles con los estilos oscuros.
 
+[0.4.0]: https://github.com/ferkiernan/mddesktop/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ferkiernan/mddesktop/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ferkiernan/mddesktop/releases/tag/v0.2.0
