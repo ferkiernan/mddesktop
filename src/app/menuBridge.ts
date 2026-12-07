@@ -83,8 +83,11 @@ export function runMenuAction(id: MenuActionId) {
     case "help.about":
       void import("../features/about/aboutStore").then((m) => m.openAbout());
       return;
+    case "settings.open":
+      void import("../features/settings/window/store").then((m) => m.openSettings("general"));
+      return;
     case "settings.themes":
-      void import("../features/themes/themesPanelStore").then((m) => m.openThemesPanel());
+      void import("../features/settings/window/store").then((m) => m.openSettings("temas"));
       return;
     case "settings.toggleHistory":
       void toggleEditorHistory();

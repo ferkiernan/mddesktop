@@ -47,8 +47,8 @@ for (const [name, v] of results) console.log(name + ":", v);
 
 const t = results.map(([, v]) => JSON.parse(v));
 const ok =
-  t[0].names.length === 3 && t[0].selected === "Sin título 3" &&
-  t[1].selected === "Sin título 1" && t[2].selected === "Sin título 3" && t[3].names.length === 2;
+  t[0].names.length === 3 && t[0].selected === "Sin título 003" &&
+  t[1].selected === "Sin título 001" && t[2].selected === "Sin título 003" && t[3].names.length === 2;
 console.log(ok ? "PASS" : "FAIL");
 ws.close();
 try { execSync(`taskkill /F /T /IM ${exeName}`, { stdio: "ignore" }); } catch {}

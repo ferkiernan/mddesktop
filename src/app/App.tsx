@@ -6,7 +6,7 @@ import { StatusBar } from "../ui/StatusBar";
 import { ToastHost } from "../ui/Toast";
 import { DialogHost } from "../ui/dialogs";
 import { ExportPanelHost } from "../features/export/ExportPanelHost";
-import { ThemesPanelHost } from "../features/themes/ThemesPanelHost";
+import { SettingsHost } from "../features/settings/window/SettingsHost";
 import { AboutHost } from "../features/about/AboutDialog";
 import { useStyleCatalog } from "../features/themes/catalog";
 import { runMenuAction, startMenuBridge } from "./menuBridge";
@@ -101,7 +101,7 @@ export default function App() {
         {statusBarVisible && <StatusBar />}
         <ToastHost />
         <ExportPanelHost />
-        <ThemesPanelHost />
+        <SettingsHost />
         <AboutHost />
         <DialogHost />
       </div>

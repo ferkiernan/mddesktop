@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDocuments } from "../documents/store";
 import { Tab } from "./Tab";
 import { TabContextMenu } from "./TabContextMenu";
@@ -19,9 +19,25 @@ export function TabBar({ onNew, onClose }: TabBarProps) {
   const move = useDocuments((s) => s.move);
   const { state, register, handlers } = usePointerReorder(order, move);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const bar = useRef<HTMLDivElement>(null);
+
+  // spec 016: the vertical wheel scrolls the (hidden-scrollbar) tab bar sideways; Ctrl+wheel stays the zoom
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // horizontal wheels/touchpads: native
+      e.preventDefault();
+      const step = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * el.clientWidth : e.deltaY;
+      el.scrollLeft += step;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   return (
     <div
+      ref={bar}
       className="app-tabs"
       role="tablist"
       aria-label="Documentos abiertos"

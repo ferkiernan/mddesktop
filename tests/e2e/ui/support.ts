@@ -5,6 +5,7 @@ export const PREFS = {
   version: 1, theme: "light", uiZoom: 1, statusBarVisible: true,
   lastDirectory: null, editorPoolSize: 3, largeFileWarnBytes: 262144, editorStyle: "default",
   editorToolbarVisible: true, editorHistory: true, spellcheckDisabled: false, exportStyle: "screen", contentZoom: 1, barScale: 1,
+  contentMargin: 0, newDocNameTemplate: "Sin título {N}",
 };
 
 export type Responses = Record<string, unknown>;

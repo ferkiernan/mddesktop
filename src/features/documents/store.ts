@@ -1,13 +1,17 @@
 import { create } from "zustand";
 import type { FileFingerprint, ReadResult } from "../../services/contracts";
 import { fileNameOf, pathKey, type EditorDocument } from "./types";
+import { useSettings } from "../settings/store";
+import { nextName } from "./newName";
 
 interface DocumentsState {
   docs: Record<string, EditorDocument>;
   order: string[];
   activeId: string | null;
-  untitledCounter: number;
-  newDocument(): string;
+  /** Names given to new documents in this session (spec 019: a number is not reused while the app is open). */
+  issued: string[];
+  /** A new empty document named from the template (spec 019), or with `name` when given (restored, disk copy). */
+  newDocument(name?: string): string;
   /** Adds an opened file, or activates the existing tab for the same path (FR-003). */
   addOpened(r: ReadResult): string;
   findByPath(path: string): EditorDocument | undefined;
@@ -20,7 +24,8 @@ interface DocumentsState {
   /** Moves a tab to `toIndex` in the order (drag and drop reorder). */
   move(id: string, toIndex: number): void;
   /** Adds an unsaved document (no path) with the given content, e.g. the on-disk version after a conflict. */
-  addUntitled(name: string, content: string): string;
+  /** `name` null = the next name from the template (spec 018: unsaved work whose name is unknown). */
+  addUntitled(name: string | null, content: string): string;
   setExternalState(id: string, state: EditorDocument["externalState"]): void;
   /** Replaces the content with the disk version, remounting the editor and keeping an undo snapshot. */
   reloadFromDisk(id: string, r: ReadResult): void;
@@ -47,15 +52,17 @@ export const useDocuments = create<DocumentsState>((set, get) => ({
   docs: {},
   order: [],
   activeId: null,
-  untitledCounter: 0,
+  issued: [],
 
-  newDocument() {
+  newDocument(name) {
     const id = crypto.randomUUID();
-    const n = get().untitledCounter + 1;
+    const { docs, issued } = get();
+    const fileName =
+      name ?? nextName(useSettings.getState().prefs.newDocNameTemplate, new Date(), [...issued, ...Object.values(docs).map((d) => d.fileName)]);
     const doc: EditorDocument = {
       id,
       filePath: null,
-      fileName: `Sin título ${n}`,
+      fileName,
       content: "",
       savedContent: "",
       isDirty: false,
@@ -72,7 +79,7 @@ export const useDocuments = create<DocumentsState>((set, get) => ({
       docs: { ...s.docs, [id]: doc },
       order: [...s.order, id],
       activeId: id,
-      untitledCounter: n,
+      issued: [...s.issued, fileName],
     }));
     return id;
   },
@@ -151,9 +158,9 @@ export const useDocuments = create<DocumentsState>((set, get) => ({
   },
 
   addUntitled(name, content) {
-    const id = get().newDocument();
+    const id = get().newDocument(name ?? undefined);
     set((s) => ({
-      docs: { ...s.docs, [id]: { ...s.docs[id], fileName: name, content, isDirty: content !== "" } },
+      docs: { ...s.docs, [id]: { ...s.docs[id], content, isDirty: content !== "" } },
     }));
     return id;
   },

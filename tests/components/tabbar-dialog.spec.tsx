@@ -15,7 +15,7 @@ function seed() {
 }
 
 beforeEach(() => {
-  useDocuments.setState({ docs: {}, order: [], activeId: null, untitledCounter: 0 });
+  useDocuments.setState({ docs: {}, order: [], activeId: null, issued: [] });
   _resetDialogsForTests();
 });
 afterEach(cleanup);
@@ -25,7 +25,7 @@ describe("TabBar", () => {
     seed();
     render(<TabBar onNew={vi.fn()} onClose={vi.fn()} />);
     const tabs = screen.getAllByRole("tab");
-    expect(tabs.map((t) => t.textContent)).toEqual(["Sin título 1", "Sin título 2●", "Sin título 3"]);
+    expect(tabs.map((t) => t.textContent)).toEqual(["Sin título 001", "Sin título 002●", "Sin título 003"]);
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
     expect(tabs[1]).toHaveAttribute("aria-selected", "false");
     expect(screen.getByRole("img", { name: "Cambios sin guardar" })).toBeInTheDocument();

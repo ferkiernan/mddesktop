@@ -12,7 +12,7 @@ function openThree() {
   return [s.newDocument(), s.newDocument(), s.newDocument()];
 }
 
-beforeEach(() => useDocuments.setState({ docs: {}, order: [], activeId: null, untitledCounter: 0 }));
+beforeEach(() => useDocuments.setState({ docs: {}, order: [], activeId: null, issued: [] }));
 
 describe("tab order", () => {
   it("moves a tab and clamps the index", () => {

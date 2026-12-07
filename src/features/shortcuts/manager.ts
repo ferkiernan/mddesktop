@@ -35,6 +35,8 @@ export function matchShortcut(e: KeyLike, mac = isMac()): MenuActionId | null {
       return "view.zoomOut";
     case "0":
       return "view.zoomReset";
+    case ",":
+      return "settings.open"; // spec 017
     default:
       return null;
   }
@@ -46,6 +48,7 @@ export const SHORTCUT_TABLE: { keys: string; action: MenuActionId }[] = [
   { keys: "Ctrl+S", action: "file.save" },
   { keys: "Ctrl+Shift+S", action: "file.saveAs" },
   { keys: "Ctrl+W", action: "file.close" },
+  { keys: "Ctrl+,", action: "settings.open" },
   { keys: "Ctrl+Tab", action: "tab.next" },
   { keys: "Ctrl+Shift+Tab", action: "tab.prev" },
 ];

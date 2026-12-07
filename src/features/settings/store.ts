@@ -16,6 +16,8 @@ export const DEFAULT_PREFS: Preferences = {
   editorToolbarVisible: true,
   editorHistory: true,
   spellcheckDisabled: false,
+  contentMargin: 0,
+  newDocNameTemplate: "Sin título {N}",
   exportStyle: "screen",
   contentZoom: 1,
   barScale: 1,
@@ -30,10 +32,9 @@ interface SettingsState {
 
 /** Applies the style, the content zoom and the bar size (spec 007: no whole-window zoom any more). */
 export function applyAppearance(p: Preferences) {
-  const style = applyEditorStyle(p.editorStyle);
+  applyEditorStyle(p.editorStyle);
   applyZoom(p.contentZoom, p.barScale);
-  app.setStyleMenu(style.id).catch(() => undefined); // keep the native check mark in sync (no-op outside Tauri)
-  app.setViewMenu(p.editorToolbarVisible, p.editorHistory, p.spellcheckDisabled).catch(() => undefined);
+  app.setViewMenu(p.editorToolbarVisible).catch(() => undefined); // keep the native check mark in sync (no-op outside Tauri)
 }
 
 export const useSettings = create<SettingsState>((set, get) => ({

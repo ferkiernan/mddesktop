@@ -38,7 +38,7 @@ describe("which interactions count as edits", () => {
 });
 
 describe("canonical baseline keeps untouched documents clean", () => {
-  beforeEach(() => useDocuments.setState({ docs: {}, order: [], activeId: null, untitledCounter: 0 }));
+  beforeEach(() => useDocuments.setState({ docs: {}, order: [], activeId: null, issued: [] }));
   const open = () =>
     useDocuments.getState().addOpened({
       path: "C:\\a.md", content: "| a |\n|---|\n", encoding: "utf-8", bom: false, eol: "lf",

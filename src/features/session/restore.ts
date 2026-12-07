@@ -52,7 +52,7 @@ async function doRestore(): Promise<void> {
         if (entry) newId = store().addUntitled(fileNameOf(tab.filePath), entry.content);
       }
     } else if (entry) {
-      newId = store().addUntitled("Recuperado", entry.content);
+      newId = store().addUntitled(entry.fileName ?? null, entry.content); // spec 018: same name as before
     }
     if (newId) {
       idMap.set(tab.documentId, newId);
@@ -62,7 +62,7 @@ async function doRestore(): Promise<void> {
   if (recover) {
     for (const e of entries) {
       if (used.has(e.documentId)) continue;
-      restored.push(store().addUntitled("Recuperado", e.content));
+      restored.push(store().addUntitled(e.fileName ?? null, e.content));
     }
   }
 

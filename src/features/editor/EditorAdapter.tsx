@@ -1,5 +1,5 @@
 // The only module that renders mdwysiwyg (contracts/editor-adapter.md).
-import { memo, Suspense, useEffect, useMemo, useRef } from "react";
+import { memo, Suspense, useEffect, useMemo, useRef, type CSSProperties } from "react";
 import type { MarkdownEditorHandle } from "mdwysiwyg";
 import { EDITOR_CLASS } from "../settings/applyStyle";
 import { useSettings } from "../settings/store";
@@ -31,6 +31,9 @@ function EditorAdapterImpl({ documentId, initialContent, revision, onChange, onN
   const historyUndo = useSettings((s) => s.prefs.editorHistory);
   // spec 015: `spellcheck` is inherited by the editable area (the editor sets none of its own)
   const spellcheckDisabled = useSettings((s) => s.prefs.spellcheckDisabled);
+  // spec 017: extra side margin (both sides together, % of the width) on top of the editor's own 16 px;
+  // set here, not on the style, so exports and the Temas preview keep their layout
+  const contentMargin = useSettings((s) => s.prefs.contentMargin);
   // spec 008: external change being compared (app content = original, disk version = proposal)
   const compare = useDocuments((s) => s.docs[documentId]?.compare ?? null);
   const comparing = useRef(false);
@@ -81,6 +84,7 @@ function EditorAdapterImpl({ documentId, initialContent, revision, onChange, onN
       ref={wrapper}
       className="editor-interaction"
       spellCheck={spellcheckDisabled ? false : undefined}
+      style={contentMargin ? ({ "--mdw-content-padding": `12px calc(16px + ${contentMargin / 2}%)` } as CSSProperties) : undefined}
       onClickCapture={(e) => {
         // toolbar buttons, popovers, checkboxes... (React capture also sees portaled popovers)
         if (isEditClick(e.target as Element)) tracker.mark();

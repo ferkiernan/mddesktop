@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { EDITOR_STYLES } from "../../src/features/settings/editorStyles";
 import { applyEditorStyle, chromeOf, findStyle, luminance, styleCss } from "../../src/features/settings/applyStyle";
@@ -39,12 +38,6 @@ describe("editor style presets (from the mdwysiwyg demo)", () => {
   it("has the 7 demo presets, each defining every mdwysiwyg variable", () => {
     expect(EDITOR_STYLES.map((s) => s.id)).toEqual(["default", "dark", "notebook", "terminal", "winamp", "cg", "anthropic"]);
     for (const s of EDITOR_STYLES) expect(Object.keys(s.vars).sort(), s.id).toEqual([...REQUIRED].sort());
-  });
-
-  it("stays in sync with the native Configuración menu in menu.rs", () => {
-    const rs = readFileSync("src-tauri/src/services/menu.rs", "utf8");
-    const list = [...rs.matchAll(/\("([a-z0-9-]+)", "([^"]+)"\),/g)].map((m) => [m[1], m[2]]);
-    expect(list).toEqual(EDITOR_STYLES.map((s) => [s.id, s.label]));
   });
 
   // Bug pdf-mermaid-missing: mdwysiwyg draws Mermaid with its default theme (dark strokes and labels, many
@@ -140,13 +133,12 @@ describe("applying a style", () => {
     expect(document.getElementById("mdd-editor-styles")!.textContent).toContain('data-editor-style="cg"');
   });
 
-  it("selecting a style persists it with the matching light/dark theme and syncs the menu check", async () => {
+  it("selecting a style persists it with the matching light/dark theme", async () => {
     await setEditorStyle("winamp");
     expect(useSettings.getState().prefs.editorStyle).toBe("winamp");
     expect(ipc.calls.find((c) => c.cmd === "settings_save")?.args).toMatchObject({
       patch: { editorStyle: "winamp", theme: chromeOf(findStyle("winamp")).dark ? "dark" : "light" },
     });
-    expect(ipc.calls.some((c) => c.cmd === "set_style_menu" && (c.args as { style: string }).style === "winamp")).toBe(true);
   });
 
   it("the View > light/dark toggle switches between Default and Oscuro", async () => {

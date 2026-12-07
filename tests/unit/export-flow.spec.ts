@@ -55,7 +55,7 @@ let ipc: ReturnType<typeof installMockIpc> | undefined;
 const decode = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
 beforeEach(() => {
-  useDocuments.setState({ docs: {}, order: [], activeId: null, untitledCounter: 0 });
+  useDocuments.setState({ docs: {}, order: [], activeId: null, issued: [] });
   askMock.mockReset();
   askMock.mockResolvedValue("ok");
   toastMock.mockReset();

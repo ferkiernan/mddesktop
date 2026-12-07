@@ -1,6 +1,6 @@
-// Temas panel (spec 004 + 007 US3): create and manage your own styles with a live preview, and adjust the size
-// of the bars. A large modal panel inside the main window (clarification 2026-11-14).
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+// Temas (spec 004 + 007 US3): create and manage your own styles with a live preview, and adjust the size
+// of the bars. Since spec 017 it is the "Temas" section of the Configuración window.
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject } from "react";
 import type { CustomStyle } from "../../services/contracts";
 import { ask } from "../../ui/dialogs";
 import { chromeOf } from "../settings/applyStyle";
@@ -11,7 +11,6 @@ import { BAR_MAX, BAR_MIN, percent, setBarScale } from "../settings/zoom";
 import { LazyMarkdownEditor } from "../editor/lazy";
 import { copyName, nameProblem, newStyleId, useStyleCatalog, varsOf } from "./catalog";
 import { FONT_CHOICES, VAR_GROUPS, baseOf, contrastWarnings, deriveVars, type BaseColors } from "./derive";
-import { closeThemesPanel } from "./themesPanelStore";
 import { parseColor, hex } from "../export/native/color";
 
 const SAMPLE = `# Vista previa del estilo
@@ -157,7 +156,8 @@ function newDraft(label: string, source: { base: BaseColors; overrides: StyleVar
   return { id: newStyleId(), label, ...source, createdAt: now(), isNew: true };
 }
 
-export default function ThemesPanel() {
+/** `leaveRef` receives the "Cambios sin aplicar" check the window runs before leaving the section or closing. */
+export default function ThemesPanel({ leaveRef }: { leaveRef?: MutableRefObject<(() => Promise<boolean>) | null> }) {
   const custom = useStyleCatalog((s) => s.custom);
   const active = useSettings((s) => s.prefs.editorStyle);
   const barScale = useSettings((s) => s.prefs.barScale);
@@ -282,20 +282,13 @@ export default function ThemesPanel() {
     await setEditorStyle(selected);
   };
 
-  const close = async () => {
-    if (await confirmLeave()) closeThemesPanel();
-  };
-
+  // the window asks this before leaving the section or closing (kept current after every render)
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector(".dialog")) {
-        e.preventDefault();
-        e.stopPropagation();
-        void close();
-      }
+    if (!leaveRef) return;
+    leaveRef.current = confirmLeave;
+    return () => {
+      leaveRef.current = null;
     };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
   });
 
   const setBase = (k: keyof BaseColors, v: string) => edit((d) => ({ ...d, base: { ...d.base, [k]: v }, overrides: mode === "basic" ? {} : d.overrides }));
@@ -316,11 +309,10 @@ export default function ThemesPanel() {
 
   const editable = !!draft;
   const listed = [...EDITOR_STYLES.map((s) => ({ id: s.id, label: s.label, builtIn: true })), ...custom.map((s) => ({ id: s.id, label: s.label, builtIn: false }))];
-  if (draft?.isNew) listed.push({ id: draft.id, label: draft.label || "(sin nombre)", builtIn: false });
+  if (draft?.isNew && !custom.some((s) => s.id === draft.id)) listed.push({ id: draft.id, label: draft.label || "(sin nombre)", builtIn: false });
 
   return (
-    <div className="dialog-backdrop">
-      <div className="themes-panel" role="dialog" aria-modal="true" aria-labelledby="themes-title">
+    <div className="themes-panel" role="region" aria-labelledby="themes-title">
         <header className="themes-head">
           <h2 id="themes-title">Temas</h2>
           <label className="themes-bar-size">
@@ -433,8 +425,7 @@ export default function ThemesPanel() {
             </div>
           </section>
         </div>
-        <div className="dialog-actions">
-          <button type="button" onClick={() => void close()}>Cerrar</button>
+        <div className="themes-actions">
           <button
             type="button"
             className="primary"
@@ -445,7 +436,6 @@ export default function ThemesPanel() {
             Aplicar
           </button>
         </div>
-      </div>
     </div>
   );
 }

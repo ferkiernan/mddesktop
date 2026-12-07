@@ -22,7 +22,7 @@ const disk = (path: string, content: string, hash = "h1") => ({
 let ipc: ReturnType<typeof installMockIpc> | undefined;
 
 beforeEach(() => {
-  useDocuments.setState({ docs: {}, order: [], activeId: null, untitledCounter: 0 });
+  useDocuments.setState({ docs: {}, order: [], activeId: null, issued: [] });
   askMock.mockReset();
   _resetRecoveryForTests();
   _resetRestoreForTests();
@@ -157,6 +157,44 @@ describe("session restore (FR-021)", () => {
     expect(docs.map((d) => d.content).sort()).toEqual(["huerfano", "sin titulo"]);
     expect(docs.every((d) => d.isDirty)).toBe(true); // everything comes back as "modified"
     expect(askMock).not.toHaveBeenCalled(); // no recovery prompt: the user decides about saving later
+  });
+
+  it("untitled documents come back with their own name; numbering continues after the highest (spec 018)", async () => {
+    ipc = installMockIpc({
+      session_load: () => ({
+        version: 1, savedAt: 1, activeDocumentId: "doc-7",
+        tabs: [
+          { documentId: "doc-7", filePath: null, fingerprint: null, hasRecovery: true },
+          { documentId: "doc-old", filePath: null, fingerprint: null, hasRecovery: true },
+        ],
+      }),
+      recovery_list: () => [
+        { ...entry("doc-7", null, "siete"), fileName: "Sin título 007" },
+        entry("doc-old", null, "de una versión anterior"), // no name stored: gets the next free one
+        { ...entry("doc-orphan", null, "huerfano"), fileName: "Notas 002" },
+      ],
+      recovery_write: () => null,
+      recovery_delete: () => null,
+    });
+    await restoreSession();
+    const s = useDocuments.getState();
+    const names = s.order.map((id) => s.docs[id].fileName);
+    expect(names).toEqual(["Sin título 007", "Sin título 008", "Notas 002"]);
+    expect(names).not.toContain("Recuperado");
+    const next = s.newDocument();
+    expect(useDocuments.getState().docs[next].fileName).toBe("Sin título 009");
+  });
+
+  it("the recovery entry of an untitled document carries its name; a saved file's does not (spec 018)", async () => {
+    vi.useFakeTimers();
+    ipc = installMockIpc({ recovery_write: () => null, recovery_delete: () => null });
+    const stop = startRecoveryWriter(4000);
+    const id = useDocuments.getState().newDocument();
+    useDocuments.getState().setContent(id, "a");
+    await vi.advanceTimersByTimeAsync(5000);
+    const e = ipc.calls.find((c) => c.cmd === "recovery_write")?.args?.entry as { fileName: string | null };
+    expect(e.fileName).toBe("Sin título 001");
+    stop();
   });
 
   it("starts clean when there is no previous session", async () => {

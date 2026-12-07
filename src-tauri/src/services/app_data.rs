@@ -6,6 +6,9 @@ use crate::error::{AppError, AppResult, ErrorCode};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
+/// Default name of new documents: "Sin título 001" (spec 019).
+pub const DEFAULT_NAME_TEMPLATE: &str = "Sin título {N}";
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)] // files written by older versions lack new fields
 pub struct Preferences {
@@ -24,6 +27,11 @@ pub struct Preferences {
     pub editor_history: bool,
     /// Configuración > Desactivar corrector ortográfico (spec 015). Off by default: the spell checker works.
     pub spellcheck_disabled: bool,
+    /// Configuración > General > Margen del contenido (spec 017): 0-50 % of the editor width, both sides together,
+    /// on top of the editor's own 16 px. 0 = as before.
+    pub content_margin: u32,
+    /// Name of new documents (spec 019): text plus `{N}` (number, required), `{fecha:FORMAT}`, `{hora:FORMAT}`.
+    pub new_doc_name_template: String,
     /// Style used by File > Export: "screen" (the active style) or a style id (spec 005).
     pub export_style: String,
     /// Zoom of the document content only (spec 007): 0.5-3.0 in 5 % steps. Replaces `ui_zoom`.
@@ -46,6 +54,8 @@ impl Default for Preferences {
             editor_toolbar_visible: true,
             editor_history: true,
             spellcheck_disabled: false,
+            content_margin: 0,
+            new_doc_name_template: DEFAULT_NAME_TEMPLATE.into(),
             export_style: "screen".into(),
             content_zoom: 1.0,
             bar_scale: 1.0,
@@ -76,6 +86,14 @@ impl Preferences {
         let step = |v: f64, lo: f64, hi: f64| if v.is_finite() { ((v.clamp(lo, hi)) * 20.0).round() / 20.0 } else { 1.0 };
         self.content_zoom = step(self.content_zoom, 0.5, 3.0);
         self.bar_scale = step(self.bar_scale, 0.75, 2.0);
+        self.content_margin = self.content_margin.min(50);
+        // the frontend validates the template (spec 019 FR-006); here only a size/shape guard
+        let ok = self.new_doc_name_template.contains("{N}")
+            && self.new_doc_name_template.chars().count() <= 200
+            && !self.new_doc_name_template.chars().any(|c| c.is_control());
+        if !ok {
+            self.new_doc_name_template = DEFAULT_NAME_TEMPLATE.into();
+        }
         if self.large_file_warn_bytes == 0 {
             self.large_file_warn_bytes = Preferences::default().large_file_warn_bytes;
         }
@@ -113,6 +131,10 @@ pub struct RecoveryEntry {
     pub written_at: u64,
     #[serde(default)]
     pub content: String,
+    /// Tab name of a document never saved to disk ("Sin título 001"), so it comes back with it (spec 018).
+    /// Missing in entries written by older versions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_name: Option<String>,
 }
 
 pub struct AppData {
@@ -241,7 +263,21 @@ mod tests {
             bom: false,
             written_at: 1,
             content: content.into(),
+            file_name: None,
         }
+    }
+
+    #[test]
+    fn recovery_keeps_the_tab_name_of_untitled_documents() {
+        let d = tempfile::tempdir().unwrap();
+        let a = AppData::new(d.path());
+        a.recovery_write(&RecoveryEntry { file_name: Some("Sin título 002".into()), ..entry("doc-1", "hola") }).unwrap(); // spec 018
+        a.recovery_write(&entry("doc-2", "chau")).unwrap();
+        let mut list = a.recovery_list().unwrap();
+        list.sort_by(|x, y| x.document_id.cmp(&y.document_id));
+        assert_eq!(list[0].file_name.as_deref(), Some("Sin título 002"));
+        assert_eq!(list[0].content, "hola");
+        assert_eq!(list[1].file_name, None);
     }
 
     #[test]
@@ -298,6 +334,17 @@ mod tests {
         assert!(a.load_settings().unwrap().spellcheck_disabled);
         assert!(a.save_settings(&serde_json::json!({ "spellcheckDisabled": "no" })).is_err());
         assert!(a.load_settings().unwrap().spellcheck_disabled);
+    }
+
+    #[test]
+    fn content_margin_and_name_template_defaults_and_guards() {
+        let d = tempfile::tempdir().unwrap();
+        let a = AppData::new(d.path());
+        let p = a.load_settings().unwrap();
+        assert_eq!((p.content_margin, p.new_doc_name_template.as_str()), (0, "Sin título {N}")); // specs 017, 019
+        let p = a.save_settings(&serde_json::json!({ "contentMargin": 80, "newDocNameTemplate": "NN_{fecha:AAAA-MM-DD}_{N}" })).unwrap();
+        assert_eq!((p.content_margin, p.new_doc_name_template.as_str()), (50, "NN_{fecha:AAAA-MM-DD}_{N}"));
+        assert_eq!(a.save_settings(&serde_json::json!({ "newDocNameTemplate": "sin numero" })).unwrap().new_doc_name_template, "Sin título {N}");
     }
 
     #[test]

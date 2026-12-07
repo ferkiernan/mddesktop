@@ -98,7 +98,7 @@ describe("appearance (theme, zoom, status bar)", () => {
     expect(useSettings.getState().prefs.statusBarVisible).toBe(false);
   });
 
-  it("editor toolbar and version history are on by default, toggle, persist and sync the menu checks", async () => {
+  it("editor toolbar and version history are on by default, toggle, persist and sync the toolbar check", async () => {
     expect(DEFAULT_PREFS.editorToolbarVisible && DEFAULT_PREFS.editorHistory).toBe(true);
     await toggleEditorToolbar();
     await toggleEditorHistory();
@@ -106,15 +106,14 @@ describe("appearance (theme, zoom, status bar)", () => {
     expect([p.editorToolbarVisible, p.editorHistory]).toEqual([false, false]);
     const saves = ipc.calls.filter((c) => c.cmd === "settings_save").map((c) => c.args?.patch);
     expect(saves).toEqual(expect.arrayContaining([{ editorToolbarVisible: false }, { editorHistory: false }]));
-    expect(ipc.calls.filter((c) => c.cmd === "set_view_menu").at(-1)?.args).toEqual({ toolbar: false, history: false, spellcheckDisabled: false });
+    expect(ipc.calls.filter((c) => c.cmd === "set_view_menu").at(-1)?.args).toEqual({ toolbar: false });
   });
 
-  it("spell checking is on by default; Configuración > Desactivar corrector ortográfico toggles, persists and syncs its check (spec 015)", async () => {
+  it("spell checking is on by default; Configuración > Desactivar corrector ortográfico toggles, persists (spec 015)", async () => {
     expect(DEFAULT_PREFS.spellcheckDisabled).toBe(false);
     runMenuAction("settings.toggleSpellcheck");
     await vi.waitFor(() => expect(useSettings.getState().prefs.spellcheckDisabled).toBe(true));
     expect(ipc.calls.filter((c) => c.cmd === "settings_save").map((c) => c.args?.patch)).toContainEqual({ spellcheckDisabled: true });
-    expect(ipc.calls.filter((c) => c.cmd === "set_view_menu").at(-1)?.args).toMatchObject({ spellcheckDisabled: true });
     await toggleSpellcheck();
     expect(useSettings.getState().prefs.spellcheckDisabled).toBe(false);
   });

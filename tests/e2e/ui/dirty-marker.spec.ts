@@ -76,7 +76,7 @@ test("no '+' button: middle click on empty bar space opens a new temporary tab",
   await expect(page.getByRole("button", { name: /Nuevo|^\+$/ })).toHaveCount(0);
   const bar = (await page.locator(".app-tabs").boundingBox())!;
   await page.mouse.click(bar.x + bar.width - 40, bar.y + bar.height / 2, { button: "middle" });
-  await expect(page.getByRole("tab", { name: /Sin título 1/ })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /Sin título 001/ })).toBeVisible();
   await page.mouse.click(bar.x + bar.width - 40, bar.y + bar.height / 2, { button: "middle" });
   await expect(page.getByRole("tab")).toHaveCount(2);
   // the new document is unsaved/temporary: it has no path and is not marked modified until edited

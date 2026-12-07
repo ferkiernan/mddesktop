@@ -73,6 +73,10 @@ export const PreferencesSchema = z.object({
   editorHistory: z.boolean(),
   /** spec 015: Configuración > Desactivar corrector ortográfico (off by default). */
   spellcheckDisabled: z.boolean(),
+  /** spec 017: extra side margin of the editor content, 0-50 % of its width (both sides together). */
+  contentMargin: z.number().int().min(0).max(50),
+  /** spec 019: name of new documents; text plus {N} (required), {fecha:FORMAT}, {hora:FORMAT}. */
+  newDocNameTemplate: z.string().min(1).max(200),
   exportStyle: z.string().min(1).max(32),
   contentZoom: z.number().min(0.5).max(3),
   barScale: z.number().min(0.75).max(2),
@@ -120,6 +124,8 @@ export const RecoveryEntrySchema = z.object({
   bom: z.boolean(),
   writtenAt: z.number(),
   content: z.string(),
+  /** spec 018: tab name of a document never saved to disk; absent in entries from older versions. */
+  fileName: z.string().nullable().optional(),
 });
 export type RecoveryEntry = z.infer<typeof RecoveryEntrySchema>;
 
@@ -164,6 +170,7 @@ const BaseMenuActionIdSchema = z.enum([
   "settings.toggleHistory",
   "settings.toggleSpellcheck",
   "settings.themes",
+  "settings.open",
   "help.about",
   "tab.next",
   "tab.prev",

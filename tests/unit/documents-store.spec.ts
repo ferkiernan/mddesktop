@@ -21,7 +21,7 @@ const readResult = (path: string, content = "hola\n") => ({
 let ipc: ReturnType<typeof installMockIpc> | undefined;
 
 beforeEach(() => {
-  useDocuments.setState({ docs: {}, order: [], activeId: null, untitledCounter: 0 });
+  useDocuments.setState({ docs: {}, order: [], activeId: null, issued: [] });
   askMock.mockReset();
 });
 afterEach(() => ipc?.restore());
@@ -31,7 +31,7 @@ describe("documents store", () => {
     const id = useDocuments.getState().newDocument();
     const d = useDocuments.getState().docs[id];
     expect(d.filePath).toBeNull();
-    expect(d.fileName).toBe("Sin título 1");
+    expect(d.fileName).toBe("Sin título 001");
     expect(useDocuments.getState().activeId).toBe(id);
   });
 

@@ -19,7 +19,7 @@ function docs(n: number, dirtyIdx: number[] = []) {
 }
 
 beforeEach(() => {
-  useDocuments.setState({ docs: {}, order: [], activeId: null, untitledCounter: 0 });
+  useDocuments.setState({ docs: {}, order: [], activeId: null, issued: [] });
   askMock.mockReset();
   saveMock.mockReset();
 });

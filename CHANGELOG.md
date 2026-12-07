@@ -2,6 +2,21 @@
 
 Cambios notables de MD Desktop. Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones según [SemVer](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Añadido
+- **Configuración** (spec 017): una ventana (Ctrl+,) con secciones **General** y **Temas**.
+  - General: estilo del editor, historial de versiones, corrector ortográfico, barras de herramientas y de estado, zoom del contenido,
+    **margen del contenido** (0–50 %, no cambia las exportaciones) y nombre de los documentos nuevos. Cada cambio se aplica al instante.
+  - Temas: lo que antes era la ventana Temas, con "Cambios sin aplicar" al salir de la sección o cerrar.
+- **Nombre de los documentos nuevos** (spec 019): plantilla con texto, fecha, hora y número en cualquier orden (por ejemplo `NN_{N}` o
+  `{fecha:AAAA-MM-DD} {N}`). El número tiene al menos tres dígitos ("Sin título 001") y cuenta aparte por prefijo y por día.
+- La rueda del mouse sobre la barra de pestañas la desplaza en horizontal (spec 016).
+
+### Cambiado
+- El menú Configuración queda solo con "Configuración…"; los estilos y las casillas pasaron a la ventana.
+- Los documentos sin título se restauran con su nombre en vez de "Recuperado"; la numeración sigue después del número más alto (spec 018).
+
 ## [0.3.0] - 2026-11-23
 
 ### Añadido

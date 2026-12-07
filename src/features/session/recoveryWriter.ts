@@ -28,6 +28,7 @@ export async function flushRecovery(id: string): Promise<boolean> {
       bom: d.bom,
       writtenAt: Date.now(),
       content: d.content,
+      fileName: d.filePath ? null : d.fileName, // spec 018: untitled documents come back with their name
     });
     written.add(id);
     return true;

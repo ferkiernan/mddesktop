@@ -16,8 +16,6 @@ async function open(page: Page, prefs: Record<string, unknown> = {}) {
       read_document: diskDoc("C:\\docs\\z.md", DOC),
       styles_load: { styles: [], recovered: false },
       styles_save: { __echoArg: "styles" },
-      set_custom_styles_menu: null,
-      set_style_menu: null,
       set_view_menu: null,
     }),
   );
@@ -29,7 +27,7 @@ async function open(page: Page, prefs: Record<string, unknown> = {}) {
 test("Temas: duplicate a built-in style, change its background with live preview, save and apply (spec 004)", async ({ page }) => {
   await open(page);
   await menu(page, "settings.themes");
-  const panel = page.getByRole("dialog", { name: "Temas" });
+  const panel = page.getByRole("dialog", { name: "Configuración" });
   await expect(panel).toBeVisible();
   await panel.getByRole("option", { name: /Winamp/ }).getByRole("button").click();
   await expect(panel).toContainText("es un estilo incluido");
@@ -51,8 +49,6 @@ test("Temas: duplicate a built-in style, change its background with live preview
   await expect.poll(async () => (await calls(page, "styles_save")).length).toBe(1);
   const saved = ((await calls(page, "styles_save"))[0] as { styles: { id: string; label: string }[] }).styles;
   expect(saved[0].label).toBe("Copia de Winamp");
-  const menuCall = (await calls(page, "set_custom_styles_menu")).at(-1) as { items: [string, string][] };
-  expect(menuCall.items).toEqual([[saved[0].id, "Copia de Winamp"]]);
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.editorStyle)).toBe(saved[0].id);
   const contentBg = await page.locator(".editor-slot:not([hidden]) .mdd-editor").evaluate((el) => getComputedStyle(el).getPropertyValue("--mdw-content-bg").trim());
   expect(contentBg).toBe("#123456");
@@ -61,7 +57,7 @@ test("Temas: duplicate a built-in style, change its background with live preview
 test("Temas: closing with unapplied changes asks Aplicar / Descartar / Cancelar (spec 004 US4, 014)", async ({ page }) => {
   await open(page);
   await menu(page, "settings.themes");
-  const panel = page.getByRole("dialog", { name: "Temas" });
+  const panel = page.getByRole("dialog", { name: "Configuración" });
   await panel.getByRole("button", { name: "Duplicar" }).click();
   await panel.getByRole("button", { name: "Cerrar" }).click();
   const ask = page.getByRole("dialog", { name: "Cambios sin aplicar" });
@@ -116,7 +112,7 @@ test("the bar size from Temas scales the tab bar, not the content (spec 007 US3)
 test("built-in styles are listed in bold without the word 'incluido'; custom ones in normal weight (spec 009)", async ({ page }) => {
   await open(page);
   await menu(page, "settings.themes");
-  const panel = page.getByRole("dialog", { name: "Temas" });
+  const panel = page.getByRole("dialog", { name: "Configuración" });
   const winamp = panel.getByRole("option", { name: /Winamp/ });
   await expect(winamp).toContainText("Winamp");
   expect(await winamp.locator(".theme-builtin").evaluate((el) => getComputedStyle(el).fontWeight)).toBe("700");
@@ -133,7 +129,7 @@ test("built-in styles are listed in bold without the word 'incluido'; custom one
 test("primary buttons use the style accent, not a disabled-looking grey (bug panel-buttons-disabled)", async ({ page }) => {
   await open(page);
   await menu(page, "settings.themes");
-  const panel = page.getByRole("dialog", { name: "Temas" });
+  const panel = page.getByRole("dialog", { name: "Configuración" });
   await panel.getByRole("option", { name: /Winamp/ }).getByRole("button").click();
   const apply = panel.getByRole("button", { name: "Aplicar" });
   await expect(apply).toBeEnabled();
@@ -146,7 +142,7 @@ test("Temas: the tab bar background can be chosen; the status bar keeps its colo
   await open(page);
   const statusBefore = await page.locator(".app-status").evaluate((el) => getComputedStyle(el).backgroundImage + getComputedStyle(el).backgroundColor);
   await menu(page, "settings.themes");
-  const panel = page.getByRole("dialog", { name: "Temas" });
+  const panel = page.getByRole("dialog", { name: "Configuración" });
   await panel.getByRole("button", { name: "Duplicar" }).click();
   const field = panel.getByRole("textbox", { name: "Fondo de la barra de pestañas: valor" });
   await field.fill("#8b0000");
@@ -164,7 +160,7 @@ test("Temas: the tab bar background can be chosen; the status bar keeps its colo
 test("Temas: compact colour fields, icon reset on the same row, tab bar field always has a picker (spec 012)", async ({ page }) => {
   await open(page);
   await menu(page, "settings.themes");
-  const panel = page.getByRole("dialog", { name: "Temas" });
+  const panel = page.getByRole("dialog", { name: "Configuración" });
   await panel.getByRole("button", { name: "Duplicar" }).click();
   // US3: the bar in a format the picker cannot take directly still gives the tab field a picker
   const bar = panel.getByRole("textbox", { name: "Barra de herramientas: valor" });
@@ -197,7 +193,7 @@ test("Temas: compact colour fields, icon reset on the same row, tab bar field al
 test("Temas: attributes are aligned rows with a dotted guide (spec 013)", async ({ page }) => {
   await open(page);
   await menu(page, "settings.themes");
-  const panel = page.getByRole("dialog", { name: "Temas" });
+  const panel = page.getByRole("dialog", { name: "Configuración" });
   await panel.getByRole("button", { name: "Duplicar" }).click();
   await panel.getByRole("tab", { name: "Avanzado" }).click();
   const value = panel.getByRole("textbox", { name: "Degradado (inicio): valor" });

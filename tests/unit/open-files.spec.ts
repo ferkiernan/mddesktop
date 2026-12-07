@@ -15,7 +15,7 @@ const read = (path: string) => ({
 let ipc: ReturnType<typeof installMockIpc> | undefined;
 
 beforeEach(() => {
-  useDocuments.setState({ docs: {}, order: [], activeId: null, untitledCounter: 0 });
+  useDocuments.setState({ docs: {}, order: [], activeId: null, issued: [] });
   askMock.mockReset();
   askMock.mockResolvedValue("ok");
 });

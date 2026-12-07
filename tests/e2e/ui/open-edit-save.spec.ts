@@ -37,7 +37,7 @@ test("Save As on a new document names the tab after the chosen file", async ({ p
   }));
   await gotoApp(page);
   await page.keyboard.press("Control+n");
-  await expect(page.getByRole("tab", { name: /Sin título 1/ })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /Sin título 001/ })).toBeVisible();
   await editor(page).click();
   await page.keyboard.type("hola");
   await page.keyboard.press("Control+s"); // no path yet -> Save As

@@ -37,7 +37,7 @@ describe("insert image flow (FR-025, FR-025a, FR-026)", () => {
   const fp = { mtimeMs: 1, size: 1, hash: "h" };
 
   beforeEach(() => {
-    useDocuments.setState({ docs: {}, order: [], activeId: null, untitledCounter: 0 });
+    useDocuments.setState({ docs: {}, order: [], activeId: null, issued: [] });
     askMock.mockReset();
     insert.mockReset();
   });

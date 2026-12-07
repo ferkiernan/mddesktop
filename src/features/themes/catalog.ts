@@ -2,7 +2,7 @@
 // styles are listed (editor, app chrome, export panel, native menu).
 import { create } from "zustand";
 import type { CustomStyle } from "../../services/contracts";
-import { app, stylesIpc } from "../../services/ipc";
+import { stylesIpc } from "../../services/ipc";
 import { ask } from "../../ui/dialogs";
 import { DEFAULT_STYLE_ID, applyEditorStyle, registerCustomStyles } from "../settings/applyStyle";
 import { EDITOR_STYLES, type EditorStyle } from "../settings/editorStyles";
@@ -29,7 +29,6 @@ interface Catalog {
 function publish(list: CustomStyle[]) {
   registerCustomStyles(list.map(toEditorStyle));
   const active = useSettings.getState().prefs.editorStyle;
-  app.setCustomStylesMenu(list.map((s) => [s.id, s.label]), active).catch(() => undefined);
   // the active style may have changed values (edited) or disappeared (deleted)
   if (active.startsWith("custom-")) {
     if (list.some((s) => s.id === active)) applyEditorStyle(active);
